@@ -1,0 +1,49 @@
+# Same block as configs/a_gpt.yaml. The feed-forward is SwiGLU instead of GELU.
+# Hidden width is 1024, so three matrices match the two GELU matrices at 1536.
+# The parameter count stays 10,646,784 with the 65-character vocabulary.
+# 和 configs/a_gpt.yaml 同一个块。前馈从 GELU 换成 SwiGLU。
+# 隐层宽 1024，三张矩阵和 GELU 在 1536 处的两张矩阵参数量相同。
+# 65 个字符的词表下，参数量仍是 10,646,784。
+
+run_name: a_gpt_swiglu
+seed: 1337
+device: auto
+dtype: float32
+
+model:
+  n_layer: 6
+  n_head: 6
+  n_embd: 384
+  block_size: 256
+  dropout: 0.0
+  bias: false
+  norm: rmsnorm
+  pos_encoding: rope
+  rope_theta: 10000.0
+  tie_embeddings: true
+  ffn: swiglu
+
+data:
+  path: data/tinyshakespeare.txt
+  train_frac: 0.9
+
+train:
+  batch_size: 32
+  grad_accum: 2
+  max_steps: 2000
+  eval_interval: 100
+  eval_batches: 8
+  log_interval: 10
+  lr: 0.001
+  min_lr: 0.0001
+  warmup_steps: 100
+  weight_decay: 0.1
+  betas: [0.9, 0.95]
+  grad_clip: 1.0
+
+infer:
+  temperature: 0.8
+  top_k: 40
+  max_new_tokens: 200
+
+out_dir: runs/a_gpt_swiglu

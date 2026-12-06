@@ -1,0 +1,46 @@
+# Same data, small enough to finish a smoke run on CPU.
+# 同一份数据，小到可以在 CPU 上跑完一次冒烟训练。
+# Read the numbered steps in envoy/model/blocks.py while this is running.
+# 跑的时候对照 envoy/model/blocks.py 里的编号步骤读。
+
+run_name: a_gpt_cpu
+seed: 1337
+device: cpu
+dtype: float32
+
+model:
+  n_layer: 4
+  n_head: 4
+  n_embd: 128
+  block_size: 128
+  dropout: 0.0
+  bias: false
+  norm: rmsnorm
+  pos_encoding: rope
+  rope_theta: 10000.0
+  tie_embeddings: true
+
+data:
+  path: data/tinyshakespeare.txt
+  train_frac: 0.9
+
+train:
+  batch_size: 16
+  grad_accum: 1
+  max_steps: 100
+  eval_interval: 25
+  eval_batches: 4
+  log_interval: 10
+  lr: 0.001
+  min_lr: 0.0001
+  warmup_steps: 10
+  weight_decay: 0.1
+  betas: [0.9, 0.95]
+  grad_clip: 1.0
+
+infer:
+  temperature: 0.8
+  top_k: 40
+  max_new_tokens: 120
+
+out_dir: runs/a_gpt_cpu

@@ -1,0 +1,61 @@
+# Same depth and width as configs/b_moe.yaml. The feed-forward and the router
+# knobs are the ones a larger mixture uses. b_moe.yaml stays the top-1 baseline.
+# 深度和宽度与 configs/b_moe.yaml 相同。前馈和路由器的旋钮是更大规模混合专家要用的那些。
+# b_moe.yaml 仍是 top-1 基线。
+# First layer is one MLP. The other five route among 8 narrow SwiGLU experts,
+# top-2, plus one shared expert that every token runs.
+# 第一层是单个 MLP。其余五层在 8 个窄的 SwiGLU 专家里做 top-2，
+# 另加一个每个 token 都跑的共享专家。
+
+run_name: b_moe_flex
+seed: 1337
+device: auto
+dtype: float32
+
+model:
+  n_layer: 6
+  n_head: 6
+  n_embd: 384
+  block_size: 256
+  dropout: 0.0
+  bias: false
+  norm: rmsnorm
+  pos_encoding: rope
+  rope_theta: 10000.0
+  tie_embeddings: true
+  mlp: moe
+  ffn: swiglu
+  ffn_hidden: 256
+  router: switch
+  n_experts: 8
+  n_shared_experts: 1
+  n_dense_layers: 1
+  moe_top_k: 2
+  moe_aux_weight: 0.01
+  capacity_factor: 0
+  router_jitter: 0.01
+
+data:
+  path: data/tinyshakespeare.txt
+  train_frac: 0.9
+
+train:
+  batch_size: 32
+  grad_accum: 2
+  max_steps: 2000
+  eval_interval: 100
+  eval_batches: 8
+  log_interval: 10
+  lr: 0.001
+  min_lr: 0.0001
+  warmup_steps: 100
+  weight_decay: 0.1
+  betas: [0.9, 0.95]
+  grad_clip: 1.0
+
+infer:
+  temperature: 0.8
+  top_k: 40
+  max_new_tokens: 200
+
+out_dir: runs/b_moe_flex

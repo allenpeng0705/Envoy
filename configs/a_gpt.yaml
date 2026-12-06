@@ -1,0 +1,57 @@
+# Stage A baseline. Dense GPT, modern block (RMSNorm, RoPE, no bias).
+# 阶段 A 基线。稠密 GPT，现代块（RMSNorm、RoPE、没有 bias）。
+# Kept for every later comparison. Do not retune this file to chase a new stage.
+# 以后每次对比都留着它。不要为了追新阶段去改这个文件。
+#
+# Width matches nanoGPT's shakespeare-char baby GPT so the two recipes can be
+# compared at the same size. --scale v4-flash, v4-pro, or k3 copies a paper's
+# depth and width on top of this file without editing it.
+# 宽度和 nanoGPT shakespeare-char 的小 GPT 一样，两套配方才能在同一尺寸上比。
+# --scale v4-flash、v4-pro 或 k3 在不改这个文件的前提下，叠上论文里的深度和宽度。
+# The optimizer schedule is also that run's schedule:
+# a 10M model on 1M characters can take a higher learning rate than a large pretrain.
+# 优化器日程也沿用那次运行：1000 万参数、100 万字符，学习率可以比大规模预训练高。
+# The feed-forward here is GELU. configs/a_gpt_swiglu.yaml is the same block with SwiGLU.
+# 这里的前馈是 GELU。configs/a_gpt_swiglu.yaml 是同一个块，换成 SwiGLU。
+
+run_name: a_gpt
+seed: 1337
+device: auto
+dtype: float32
+
+model:
+  n_layer: 6
+  n_head: 6
+  n_embd: 384
+  block_size: 256
+  dropout: 0.0
+  bias: false
+  norm: rmsnorm
+  pos_encoding: rope
+  rope_theta: 10000.0
+  tie_embeddings: true
+
+data:
+  path: data/tinyshakespeare.txt
+  train_frac: 0.9
+
+train:
+  batch_size: 32
+  grad_accum: 2
+  max_steps: 2000
+  eval_interval: 100
+  eval_batches: 8
+  log_interval: 10
+  lr: 0.001
+  min_lr: 0.0001
+  warmup_steps: 100
+  weight_decay: 0.1
+  betas: [0.9, 0.95]
+  grad_clip: 1.0
+
+infer:
+  temperature: 0.8
+  top_k: 40
+  max_new_tokens: 200
+
+out_dir: runs/a_gpt
